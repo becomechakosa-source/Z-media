@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e50914">
+<title>Z Media | Music Smart Links</title>
+<style>
+:root{--red:#e50914;--bg:#101010;--panel:#202020;--panel2:#171717;--text:#f7f7f7;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{background:#050505;border-bottom:1px solid #292929;position:sticky;top:0;z-index:5}
+.nav{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:800;letter-spacing:-1px}
+.logo{width:48px;height:48px;background:var(--red);border-radius:9px;display:grid;place-items:center;font-size:34px;font-weight:900}
+button,.btn{border:0;border-radius:8px;padding:12px 17px;background:var(--red);color:white;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.12)}button.secondary{background:#444}button.danger{background:#8e1118}button.small{padding:8px 11px;font-size:13px}
+main{max-width:1100px;margin:auto;padding:25px 20px}
+.hero{text-align:center;padding:60px 18px 48px;background:linear-gradient(135deg,#1d1d1d,#101010);border-radius:14px;margin:20px auto 28px}
+.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 18px}.red{color:var(--red)}
+.hero p{font-size:18px;color:#bbb;max-width:680px;margin:0 auto 28px}
+.search{display:flex;max-width:650px;margin:auto}.search input{border-radius:8px 0 0 8px}.search button{border-radius:0 8px 8px 0}
+input,textarea,select{width:100%;background:#101010;color:white;border:1px solid #444;border-radius:8px;padding:14px;font:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--red)}label{display:block;font-weight:700;margin:15px 0 7px}
+input[type=file]{padding:11px;background:#151515}input[type=file]::file-selector-button{background:#444;color:white;border:0;border-radius:5px;padding:9px;margin-right:12px}
+small,.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:28px 0 15px}
+.section-head h2{margin:0;font-size:28px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.song-card{background:var(--panel);border:1px solid #292929;border-radius:12px;overflow:hidden}
+.art{width:100%;aspect-ratio:1/1;object-fit:cover;background:#333;display:block}
+.song-info{padding:14px}.song-info h3{margin:0;font-size:19px}.song-info p{margin:4px 0 12px;color:#bbb}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}.empty{padding:30px;background:var(--panel2);border-radius:10px;color:#bbb}
+footer{text-align:center;padding:35px 15px;background:#050505;border-top:1px solid #292929;color:#aaa;margin-top:45px}
+.hidden{display:none!important}.admin-wrap{max-width:850px;margin:25px auto}.panel{background:var(--panel);border:1px solid #2d2d2d;border-radius:13px;padding:22px;margin:18px 0}
+.panel h2,.panel h3{margin-top:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:0 15px}
+.preview{display:flex;gap:14px;align-items:center;margin-top:10px}.preview img{width:90px;height:90px;object-fit:cover;border-radius:8px;background:#333}
+.notice{background:#302719;border:1px solid #70551f;color:#f4d99a;padding:12px;border-radius:8px;font-size:14px;margin:12px 0}
+.song-detail{max-width:720px;margin:25px auto;text-align:center}.detail-art{width:min(100%,360px);aspect-ratio:1;object-fit:cover;border-radius:12px}
+.platform-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.platform-list a{background:#292929;color:white;text-decoration:none;padding:13px;border-radius:8px;font-weight:700}.platform-list a:hover{background:var(--red)}
+.admin-song{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.admin-song img{width:58px;height:58px;object-fit:cover;border-radius:6px}.admin-song .grow{flex:1;min-width:0}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}
+@media(max-width:650px){.nav{padding:10px 13px}.brand{font-size:22px}.logo{width:42px;height:42px;font-size:29px}main{padding:15px 13px}.hero{padding:42px 14px}.form-grid,.platforms,.platform-list{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:16px}.search input{min-width:0}.search button{padding:11px}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand"><span class="logo">Z</span><span>Z MEDIA</span></div>
+  <button id="adminBtn" onclick="showAdmin()">Admin Login</button>
+</div></header>
+
+<main>
+<section id="homeView">
+  <div class="hero">
+    <h1>Discover Music with <span class="red">Z Media</span></h1>
+    <p>One song. One link. All your favourite music platforms. Discover new Zambian music and listen wherever you prefer.</p>
+    <div class="search"><input id="searchBox" placeholder="Search song or artist..." oninput="renderSongs()"><button onclick="renderSongs()">Search</button></div>
+  </div>
+  <div class="section-head"><div><h2>Latest Music</h2><div class="muted">Discover the latest releases from your favourite artists.</div></div></div>
+  <div id="songGrid" class="grid"></div>
+</section>
+
+<section id="detailView" class="hidden">
+  <button class="secondary" onclick="showHome()">← Back to music</button>
+  <div id="songDetail" class="song-detail"></div>
+</section>
+
+<section id="adminView" class="hidden admin-wrap">
+  <div id="loginPanel" class="panel">
+    <h2>Admin Login</h2>
+    <p class="muted">Sign in to manage Z Media music releases.</p>
+    <label>Username</label><input id="loginUser" autocomplete="username" placeholder="Admin username">
+    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Admin password">
+    <p><button onclick="login()">Login</button> <button class="secondary" onclick="showHome()">Cancel</button></p>
+    <small>First-time demo login: username <b>admin</b>, password <b>ZMedia2026!</b>. Change these in the code before publishing online.</small>
+    <div id="loginMessage" class="red"></div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="section-head"><div><h2>Z Media Admin Dashboard</h2><div class="muted">Manage your music smart links.</div></div><button class="secondary" onclick="logout()">Logout</button></div>
+    <div class="panel">
+      <h2 id="formHeading">Add New Music</h2>
+      <form id="musicForm">
+        <div class="form-grid">
+          <div><label for="artist">Artist Name *</label><input id="artist" required placeholder="e.g. Mafinga Boys"></div>
+          <div><label for="title">Song Title *</label><input id="title" required placeholder="e.g. Nimaziba"></div>
+          <div class="full"><label for="artwork">Song Artwork (upload photo) *</label><input id="artwork" type="file" accept="image/*"><small>Select an image from your phone gallery. JPG, PNG and WebP are recommended.</small><div id="artPreview" class="preview"></div></div>
+          <div class="full"><label for="audio">Song Audio (upload MP3/audio)</label><input id="audio" type="file" accept="audio/*"><small>Select an audio file from your phone storage. Audio is optional if you only want to share streaming links.</small><div id="audioName" class="muted"></div></div>
+          <div class="full"><label for="description">Song Description</label><textarea id="description" rows="4" placeholder="Write something about this song..."></textarea></div>
+        </div>
+        <hr><h3 class="red">Streaming Platform Links</h3>
+        <div class="platforms" id="platformFields"></div>
+        <p class="notice">Upload files directly from your device. This standalone version stores music on this browser/device using IndexedDB. It does not automatically upload files to your public website server.</p>
+        <button type="submit" id="publishBtn">Publish Music</button>
+        <button type="button" class="secondary" onclick="resetForm()">Cancel</button>
+      </form>
+    </div>
+    <div class="panel"><h2>Published Songs</h2><div id="adminSongs"></div></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="brand" style="justify-content:center"><span class="logo">Z</span><span>Z MEDIA</span></div>
+  <p>Music • Entertainment • News • Business</p>
+  <p>Contact: 0979871703 | ngambibrian997@gmail.com</p>
+  <p>© <span id="year"></span> Z Media. All Rights Reserved.</p>
+</footer>
+
+<script>
+const DB_NAME='ZMediaDatabase', STORE='songs';
+const PLATFORM_NAMES=['Spotify','Boomplay','Audiomack','SoundCloud','Apple Music','Deezer','TIDAL','Amazon Music','YouTube Music','YouTube'];
+let db, songs=[], editingId=null, isAdmin=false, artworkDraft=null, audioDraft=null, objectUrls=[];
+
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('platformFields').innerHTML=PLATFORM_NAMES.map((p,i)=>`<div><label for="p${i}">${p}</label><input id="p${i}" type="url" placeholder="${p} song URL"></div>`).join('');
+
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function dbAction(mode,action,value){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),store=tx.objectStore(STORE);let req=store[action](value);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function loadSongs(){try{songs=await dbAction('readonly','getAll');songs.sort((a,b)=>b.created-a.created);renderSongs();renderAdminSongs();}catch(e){console.error(e);}}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function mediaURL(blob){if(!blob)return '';const u=URL.createObjectURL(blob);objectUrls.push(u);return u;}
+function renderSongs(){
+  const q=(document.getElementById('searchBox').value||'').trim().toLowerCase();
+  const found=songs.filter(s=>(s.title+' '+s.artist).toLowerCase().includes(q));
+  const grid=document.getElementById('songGrid');
+  if(!found.length){grid.innerHTML='<div class="empty">No music found. Check back for new releases.</div>';return;}
+  grid.innerHTML=found.map(s=>{const art=mediaURL(s.artwork);return `<article class="song-card"><img class="art" src="${art}" alt="${safe(s.title)} artwork"><div class="song-info"><h3>${safe(s.title)}</h3><p>By ${safe(s.artist)}</p><div class="card-actions"><button class="small" onclick="openSong('${s.id}')">Open Smart Link</button><button class="small secondary" onclick="shareSong('${s.id}')">Share</button></div></div></article>`;}).join('');
+}
+function showHome(){hideAll();document.getElementById('homeView').classList.remove('hidden');document.getElementById('adminBtn').classList.remove('hidden');}
+function showAdmin(){hideAll();document.getElementById('adminView').classList.remove('hidden');document.getElementById('adminBtn').classList.add('hidden');document.getElementById('loginPanel').classList.toggle('hidden',isAdmin);document.getElementById('dashboard').classList.toggle('hidden',!isAdmin);}
+function hideAll(){['homeView','detailView','adminView'].forEach(id=>document.getElementById(id).classList.add('hidden'));}
+function login(){const u=document.getElementById('loginUser').value,p=document.getElementById('loginPass').value;if(u==='admin'&&p==='ZMedia2026!'){isAdmin=true;showAdmin();}else document.getElementById('loginMessage').textContent='Incorrect username or password.';}
+function logout(){isAdmin=false;document.getElementById('loginPass').value='';showHome();}
+function openSong(id){
+ const s=songs.find(x=>x.id===id);if(!s)return;hideAll();document.getElementById('detailView').classList.remove('hidden');
+ const art=mediaURL(s.artwork),audio=mediaURL(s.audio);
+ const links=PLATFORM_NAMES.map((p,i)=>s.links?.[p]?`<a href="${safe(s.links[p])}" target="_blank" rel="noopener">${p} ↗</a>`:'').filter(Boolean).join('');
+ document.getElementById('songDetail').innerHTML=`<img class="detail-art" src="${art}" alt="${safe(s.title)} artwork"><h1>${safe(s.title)}</h1><h3>By ${safe(s.artist)}</h3><p class="muted">${safe(s.description||'')}</p>${audio?`<audio controls style="width:100%;margin:15px 0" src="${audio}"></audio>`:''}<h3>Listen on your favourite platform</h3><div class="platform-list">${links||'<p class="muted">Streaming links have not been added yet.</p>'}</div><button onclick="shareSong('${s.id}')">Share this song</button>`;
+}
+async function shareSong(id){const url=location.href.split('#')[0]+'#song='+encodeURIComponent(id);const s=songs.find(x=>x.id===id);try{if(navigator.share)await navigator.share({title:s?s.title+' - '+s.artist:'Z Media',text:'Listen on Z Media',url});else{await navigator.clipboard.writeText(url);alert('Song link copied.');}}catch(e){}}
+document.getElementById('artwork').addEventListener('change',e=>{const f=e.target.files[0];artworkDraft=f||null;document.getElementById('artPreview').innerHTML=f?`<img src="${URL.createObjectURL(f)}" alt="Artwork preview"><span>${safe(f.name)}</span>`:'';});
+document.getElementById('audio').addEventListener('change',e=>{audioDraft=e.target.files[0]||null;document.getElementById('audioName').textContent=audioDraft?'Selected: '+audioDraft.name:'';});
+function resetForm(){editingId=null;artworkDraft=null;audioDraft=null;document.getElementById('musicForm').reset();document.getElementById('artPreview').innerHTML='';document.getElementById('audioName').textContent='';document.getElementById('formHeading').textContent='Add New Music';document.getElementById('publishBtn').textContent='Publish Music';}
+document.getElementById('musicForm').addEventListener('submit',async e=>{
+ e.preventDefault();const old=songs.find(s=>s.id===editingId);
+ if(!old&&!artworkDraft){alert('Please select song artwork.');return;}
+ const links={};PLATFORM_NAMES.forEach((p,i)=>{const v=document.getElementById('p'+i).value.trim();if(v)links[p]=v;});
+ const item={id:editingId||('song_'+Date.now()+'_'+Math.random().toString(16).slice(2)),artist:document.getElementById('artist').value.trim(),title:document.getElementById('title').value.trim(),description:document.getElementById('description').value.trim(),artwork:artworkDraft||old?.artwork||null,audio:audioDraft||old?.audio||null,links,created:old?.created||Date.now()};
+ try{await dbAction('readwrite','put',item);alert(editingId?'Song updated successfully.':'Music published successfully.');resetForm();await loadSongs();}catch(err){alert('Could not save this song. Your browser may be low on storage. Try a smaller audio file.');console.error(err);}
+});
+function renderAdminSongs(){const el=document.getElementById('adminSongs');if(!songs.length){el.innerHTML='<p class="muted">No songs published yet.</p>';return;}el.innerHTML=songs.map(s=>`<div class="admin-song"><img src="${mediaURL(s.artwork)}" alt=""><div class="grow"><b>${safe(s.title)}</b><br><small>${safe(s.artist)}</small></div><button class="small secondary" onclick="editSong('${s.id}')">Edit</button><button class="small danger" onclick="deleteSong('${s.id}')">Delete</button></div>`).join('');}
+function editSong(id){const s=songs.find(x=>x.id===id);if(!s)return;editingId=id;document.getElementById('artist').value=s.artist;document.getElementById('title').value=s.title;document.getElementById('description').value=s.description||'';PLATFORM_NAMES.forEach((p,i)=>document.getElementById('p'+i).value=s.links?.[p]||'');artworkDraft=null;audioDraft=null;document.getElementById('artPreview').innerHTML='<small>Existing artwork will be kept unless you select a replacement.</small>';document.getElementById('audioName').textContent=s.audio?'Existing audio will be kept unless you select a replacement.':'';document.getElementById('formHeading').textContent='Edit Music';document.getElementById('publishBtn').textContent='Save Changes';window.scrollTo({top:0,behavior:'smooth'});}
+async function deleteSong(id){if(!confirm('Delete this song from Z Media?'))return;await dbAction('readwrite','delete',id);await loadSongs();}
+async function start(){try{db=await openDB();await loadSongs();const hash=location.hash;if(hash.startsWith('#song=')){const id=decodeURIComponent(hash.slice(6));setTimeout(()=>openSong(id),100);}}catch(e){document.getElementById('songGrid').innerHTML='<div class="empty">Your browser does not support local music storage. Please use an updated browser.</div>';console.error(e);}}
+start();
+</script>
+</body>
+</html>
